@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>阿桐杀组预测 · 五合一融合引擎</title>
+<style>
+:root{--bg:#f7f9fc;--card:#ffffff;--text:#1f2937;--muted:#6b7280;--primary:#2563eb;--primary-weak:#e6efff;--border:#e5e7eb;--success:#16a34a;--danger:#ef4444;--warning:#f59e0b;--info:#0ea5e9;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Microsoft YaHei",sans-serif;font-size:13px;}
+.container{max-width:768px;margin:0 auto;padding:12px;}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;box-shadow:0 6px 15px rgb(16 24 40 / 6%);padding:14px;margin-bottom:10px;}
+.header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+.logo{font-weight:700;font-size:16px;color:var(--primary);}
+.small{color:var(--muted);font-size:11px;}
+.current{display:grid;grid-template-columns:1fr;gap:6px;text-align:center;}
+.current .period{font-weight:700;font-size:16px;}
+.current .nums{font-size:18px;font-weight:700;}
+.current .badge{background:var(--primary-weak);color:var(--primary);padding:2px 8px;border-radius:999px;font-weight:700;margin-left:8px;font-size:12px;}
+.current .opentime{font-size:13px;color:var(--muted);margin:4px 0;}
+.countdown{font-size:13px;color:var(--muted);}
+.countdown.highlight{color:var(--danger);font-weight:700;}
+.info-bar{background:var(--primary-weak);border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;}
+.info-left{display:flex;align-items:center;gap:10px;}
+.info-avatar{width:36px;height:36px;background:var(--primary);border-radius:50%;display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:14px;}
+.info-details{line-height:1.4;}
+.info-name{font-weight:700;font-size:14px;}
+.info-meta{font-size:11px;color:var(--muted);}
+.monitor-section{margin-top:16px;padding:12px;background:var(--primary-weak);border-radius:8px;}
+.monitor-title{font-weight:700;margin-bottom:8px;color:var(--primary);font-size:16px;}
+.monitor-content{font-size:14px;line-height:1.5;}
+.algorithm-selector{margin-bottom:10px;display:flex;align-items:center;gap:6px;}
+.algorithm-selector label{font-weight:600;font-size:13px;}
+.algorithm-selector select{padding:5px 10px;border-radius:6px;border:1px solid var(--border);background:white;font-weight:500;cursor:pointer;font-size:12px;}
+.algorithm-selector select:focus{outline:none;border-color:var(--primary);}
+.ai.card{margin-top:10px;}
+.ai-title{font-weight:700;margin-bottom:8px;font-size:15px;}
+.ai-line{display:flex;flex-wrap:wrap;gap:8px;align-items:center;}
+.ai-pill{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:999px;border:1px solid var(--border);font-weight:600;background:#f9fafb;font-size:12px;}
+.ai-pill.warn{background:#fff7ed;border-color:#fed7aa;color:#92400e;}
+.algorithm-tag{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:999px;background:var(--primary-weak);color:var(--primary);font-weight:600;font-size:11px;margin-left:6px;}
+.combination-box{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;}
+.combination-item{padding:6px 12px;border-radius:6px;font-weight:600;font-size:13px;}
+.combination-item.predict{background:#ecfdf5;border:1px solid var(--border);color:#065f46;}
+.combination-item.kill{background:#fef2f2;border:1px solid var(--danger);color:#991b1b;}
+.rules-box{background:#f9fafb;border:1px solid var(--border);border-radius:6px;padding:10px;margin:10px 0;font-size:12px;line-height:1.6;}
+.rules-title{font-weight:700;margin-bottom:6px;color:var(--primary);font-size:13px;}
+.rule-item{margin-bottom:3px;}
+.prediction-table{margin-top:12px;width:100%;border-collapse:collapse;font-size:12px;}
+.prediction-table th{background:var(--primary-weak);color:var(--primary);padding:6px 4px;text-align:center;font-weight:600;border:1px solid var(--border);}
+.prediction-table td{padding:6px 4px;text-align:center;border:1px solid var(--border);white-space:nowrap;}
+.prediction-table .correct{color:var(--success);font-weight:600;}
+.prediction-table .wrong{color:var(--danger);font-weight:600;}
+.table-title{font-weight:700;margin:0 0 8px 0;font-size:14px;}
+.stats{margin-top:10px;padding:6px;border-radius:6px;text-align:center;font-weight:600;color:var(--primary);background:var(--primary-weak);font-size:13px;}
+.error{color:var(--danger);padding:10px 0;font-size:12px;text-align:center;}
+.status-indicator{display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border-radius:999px;font-size:11px;font-weight:600;}
+.status-indicator.ready{background:#dcfce7;color:#166534;}
+.status-indicator.loading{background:#fff7ed;color:#92400e;}
+.missed-stats-container{display:flex;flex-direction:column;gap:12px;margin-top:16px;}
+.missed-table-container{overflow-x:auto;}
+.missed-table{width:100%;border-collapse:collapse;font-size:12px;}
+.missed-table th,.missed-table td{padding:3px 5px;text-align:center;border:1px solid var(--border);}
+.missed-table th{background:var(--primary-weak);color:var(--primary);font-weight:600;}
+.missed-table .hot{background:rgba(230,57,70,0.1);color:var(--danger);}
+.missed-table .cold{background:rgba(0,168,150,0.1);color:var(--success);}
+.verify-wrap{position:fixed;top:0;left:0;width:100%;height:100%;background:linear-gradient(135deg,#1e293b,#334155);display:flex;align-items:center;justify-content:center;z-index:9999;padding:20px;}
+.verify-box{width:100%;max-width:380px;background:#fff;border-radius:16px;padding:35px 25px;box-shadow:0 10px 40px rgba(0,0,0,0.3);}
+.verify-box h2{text-align:center;margin-bottom:25px;color:#222;}
+.verify-box input{width:100%;padding:14px;border:1px solid #ddd;border-radius:8px;margin-bottom:18px;font-size:15px;outline:none;}
+.verify-box .btn{width:100%;padding:14px;border:none;border-radius:8px;background:#2563eb;color:#fff;font-size:16px;cursor:pointer;margin-bottom:12px;}
+.verify-box .btn-gray{background:#f1f5f9;color:#333;}
+.verify-box .tip{text-align:center;font-size:14px;margin-top:10px;}
+.verify-box .error{color:#ef4444;}
+.verify-box .success{color:#10b981;}
+.admin-area{display:none;margin-top:20px;}
+.admin-area textarea{width:100%;height:240px;padding:10px;border-radius:6px;border:1px solid #ddd;}
+.btn-green{background:#06b95c !important;}
+.btn-orange{background:#f97316 !important;}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/crypto-js@4.2.0/crypto-js.min.js"></script>
+<script>
+document.oncontextmenu=function(){return false};
+document.onkeydown=function(e){if(e.ctrlKey&&(e.key=='u'||e.key=='U'||e.key=='s'||e.key=='S'||e.key=='f'||e.key=='F'))return false};
+</script>
+</head>
+<body>
+<div class="verify-wrap" id="verifyWrap">
+    <div class="verify-box">
+        <h2>访问权限验证</h2>
+        <input type="text" id="cardKey" placeholder="请输入卡密">
+        <button class="btn" onclick="checkCard()">立即验证</button>
+        <button class="btn btn-gray" onclick="openAdmin()">管理员后台</button>
+        <div class="tip" id="verifyTip"></div>
+        <div class="admin-area" id="adminArea">
+            <button class="btn btn-green" onclick="generate100Cards_7d()">✅ 生成100张｜7天卡</button>
+            <button class="btn btn-orange" onclick="generate100Cards_30d()">✅ 生成100张｜30天卡</button>
+            <button class="btn" style="background:#8b5cf6;" onclick="generate100Cards_1d()">✨ 生成100张｜1天卡(天卡)</button>
+            <textarea id="cardOutput" placeholder="生成的卡密会显示在这里"></textarea>
+        </div>
+    </div>
+</div>
+<div id="main-app" style="display:none;">
+<div class="container">
+    <div id="error" class="error" style="display:none;"></div>
+    <div class="info-bar">
+        <div class="info-left">
+            <div class="info-avatar">🔮</div>
+            <div class="info-details">
+                <div class="info-name">阿桐·五合一融合版</div>
+                <div class="info-meta">数据每3分钟更新 · 5种算法可选</div>
+            </div>
+        </div>
+        <div class="status-indicator ready" id="api-status">API正常</div>
+    </div>
+    <div class="card">
+        <div class="header">
+            <div class="logo">🔮 阿桐杀组系统 · 五合一引擎</div>
+            <div class="small">杀组 = 本期不会开出的形态</div>
+        </div>
+        <div class="current">
+            <div class="period">最新开奖：<span id="cur-period">000000</span> 期</div>
+            <div class="nums"><span id="cur-nums">0+0+0=0</span><span id="cur-tag" class="badge">大+双</span></div>
+            <div class="opentime">开奖时间：<span id="cur-time">---- --:--:--</span></div>
+            <div id="cd" class="countdown">下一期开奖倒计时：<span id="cd-txt">00分00秒</span></div>
+        </div>
+    </div>
+    <div class="monitor-section">
+        <div class="monitor-title">📊 算法监视</div>
+        <div id="highest-winrate" class="monitor-content">目前算法胜率最高：计算中...</div>
+        <div id="most-consecutive" class="monitor-content">目前连中最多的算法：计算中...</div>
+    </div>
+    <div class="card" id="missed-stats" style="display:none;">
+        <div class="ai-title">📊 遗漏统计</div>
+        <div class="missed-stats-container">
+            <div class="missed-table-container">
+                <table class="missed-table"><thead><tr><th colspan="28">和值遗漏 (0-27)</th></tr></thead><tbody id="sum-missed-body"></tbody></table>
+            </div>
+            <div class="missed-table-container">
+                <table class="missed-table"><thead><tr><th colspan="8">形态组合遗漏</th></thead><tbody id="combo-missed-body"></tbody></table>
+            </div>
+        </div>
+    </div>
+    <div class="algorithm-selector">
+        <label for="algorithm-select">选择预测算法：</label>
+        <select id="algorithm-select" onchange="changeAlgorithm()">
+            <option value="shuying_v1">阿桐v1</option>
+            <option value="shuying_v2">阿桐v2</option>
+            <option value="module1">模块1·形态反杀</option>
+            <option value="module2">模块2·和值趋势</option>
+            <option value="module3">模块3·冷热修正</option>
+            <option value="module4">模块4·特殊点位(和值14)</option>
+            <option value="module5">模块5·威少算法</option>
+            <option value="fusion_vote">五合一·投票融合</option>
+        </select>
+    </div>
+    <div id="ai" class="ai card">
+        <div class="ai-title">本期预测结果<span id="algorithm-tag" class="algorithm-tag">阿桐v1</span></div>
+        <div class="ai-line">
+            <span id="ai-nextperiod" class="ai-pill warn">预测期数：000001</span>
+            <span id="status-indicator" class="status-indicator loading">正在加载数据...</span>
+        </div>
+        <div class="combination-box">
+            <div class="combination-item predict">🎯 双组推荐：<span id="predict-combo1">--</span> + <span id="predict-combo2">--</span></div>
+            <div class="combination-item kill">❌ 排除杀组：<span id="kill-group">--</span></div>
+        </div>
+        <div class="rules-box">
+            <div class="rules-title">📌 杀组预测规则</div>
+            <div class="rule-item">• 杀组 = 本期绝对不会开出的形态</div>
+            <div class="rule-item">• 双组推荐 = 高概率组合</div>
+            <div class="rule-item">• 五合一投票融合：5模块投票决定</div>
+        </div>
+    </div>
+    <div class="card" id="prediction-table-card">
+        <div class="table-title">📜 历史预测记录（最新50期）<span id="table-algorithm-tag" class="algorithm-tag">阿桐v1</span></div>
+        <table class="prediction-table">
+            <thead><tr><th>开奖期数</th><th>开奖结果</th><th>双组推荐</th><th>排除杀组</th><th>预测结果</th></tr></thead>
+            <tbody id="prediction-tbody"></tbody>
+        </table>
+        <div id="stats" class="stats">基础胜率：0/0 = 0.0%</div>
+    </div>
+</div>
+</div>
+<script>
+const ADMIN_PASS = "atnb666";
+const AES_KEY = "Atong20260417";
+const USE_COUNT = 999;
+let cardList = [];
+try{cardList = JSON.parse(localStorage.getItem("SYS_CARDS")) || [];}catch(e){}
+let useLog = JSON.parse(localStorage.getItem("CARD_USE_LOG")) || {};
+let deviceBind = JSON.parse(localStorage.getItem("DEVICE_BIND")) || {};
+
+function getDeviceId(){
+    let id = localStorage.getItem("MY_DEVICE_ID");
+    if(!id){id="DEV"+Math.random().toString(36).slice(2,10);localStorage.setItem("MY_DEVICE_ID",id);}
+    return id;
+}
+const THIS_DEVICE = getDeviceId();
+
+function randCard(){
+    const s = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    let r = "";
+    for(let i=0;i<8;i++)r+=s[Math.floor(Math.random()*s.length)];
+    return "AT"+r;
+}
+
+function getExpire(days){
+    let d = new Date();
+    d.setDate(d.getDate()+days);
+    return d.toISOString().split("T")[0];
+}
+
+function generateCards(count,days){
+    let out = [];
+    let newCards = [];
+    for(let i=0;i<count;i++){
+        let key = randCard();
+        let enc = CryptoJS.AES.encrypt(key, AES_KEY).toString();
+        newCards.push({key:enc,expire:getExpire(days),count:USE_COUNT});
+        out.push(key+" ｜ "+days+"天卡");
+    }
+    cardList = [...cardList,...newCards];
+    localStorage.setItem("SYS_CARDS",JSON.stringify(cardList));
+    document.getElementById("cardOutput").value = out.join("\n");
+    alert("✅ 生成完成："+count+"张"+days+"天卡");
+}
+
+function generate100Cards_1d(){generateCards(100,1)}
+function generate100Cards_7d(){generateCards(100,7)}
+function generate100Cards_30d(){generateCards(100,30)}
+
+function openAdmin(){
+    let p=prompt("请输入管理员密码：");
+    if(p!==ADMIN_PASS){alert("密码错误");return;}
+    document.getElementById("adminArea").style.display="block";
+}
+
+function checkCard(){
+    let input = document.getElementById("cardKey").value.trim();
+    let tip = document.getElementById("verifyTip");
+    tip.innerText="";tip.className="tip";
+    if(!input){tip.innerText="请输入卡密";tip.className="tip error";return;}
+    
+    let realCard=null;
+    for(let c of cardList){
+        try{
+            let dec=CryptoJS.AES.decrypt(c.key,AES_KEY).toString(CryptoJS.enc.Utf8);
+            if(dec===input)realCard=c;
+        }catch(e){}
+    }
+    if(!realCard){tip.innerText="❌ 卡密无效";tip.className="tip error";return;}
+    
+    let realKey=CryptoJS.AES.decrypt(realCard.key,AES_KEY).toString(CryptoJS.enc.Utf8);
+    if(deviceBind[realKey]&&deviceBind[realKey]!==THIS_DEVICE){tip.innerText="❌ 已绑定其他设备";tip.className="tip error";return;}
+    if(new Date()>new Date(realCard.expire)){tip.innerText="❌ 卡密已过期";tip.className="tip error";return;}
+    if((useLog[realKey]||0)>=realCard.count){tip.innerText="❌ 已使用完毕";tip.className="tip error";return;}
+    
+    deviceBind[realKey]=THIS_DEVICE;
+    useLog[realKey]=(useLog[realKey]||0)+1;
+    localStorage.setItem("DEVICE_BIND",JSON.stringify(deviceBind));
+    localStorage.setItem("CARD_USE_LOG",JSON.stringify(useLog));
+    
+    tip.innerText="✅ 验证成功，正在进入...";tip.className="tip success";
+    setTimeout(()=>{
+        document.getElementById("verifyWrap").style.display="none";
+        document.getElementById("main-app").style.display="block";
+        startApp();
+    },900);
+}
+
+const API_URL = 'https://super.pc28998.com/history/JND28';
+let apiData=[],currentAlgorithm='shuying_v1',timer=null,isFetching=false;
+let algorithmStats={shuying_v1:{total:0,win:0,currentConsecutive:0,winRate:0},shuying_v2:{total:0,win:0,currentConsecutive:0,winRate:0},module1:{total:0,win:0,currentConsecutive:0,winRate:0},module2:{total:0,win:0,currentConsecutive:0,winRate:0},module3:{total:0,win:0,currentConsecutive:0,winRate:0},module4:{total:0,win:0,currentConsecutive:0,winRate:0},module5:{total:0,win:0,currentConsecutive:0,winRate:0},fusion_vote:{total:0,win:0,currentConsecutive:0,winRate:0}};
+let missedStats={sums:new Array(28).fill(0),combos:{'大':0,'小':0,'单':0,'双':0,'大单':0,'大双':0,'小单':0,'小双':0}};
+
+function judgeSizeOdd(t){const b=t>=14;const o=t%2===1;return`${b?'大':'小'}${o?'单':'双'}`;}
+function getPredictResultFromKill(k){
+    switch(k){
+        case'小单':return{killGroup:k,predictCombos:['大单','小双']};
+        case'小双':return{killGroup:k,predictCombos:['大双','小单']};
+        case'大单':return{killGroup:k,predictCombos:['大双','小单']};
+        case'大双':return{killGroup:k,predictCombos:['小双','大单']};
+        default:return{killGroup:'--',predictCombos:['--','--']};
+    }
+}
+function isKillHit(k,a){return k!=='--'&&k!==a;}
+function module1_anti(p){const m={"大双":"小双","小双":"大单","大单":"小单","小单":"大双"};return m[p]||null;}
+function module2_trend(r){if(r.length<3)return null;const l3=r.slice(0,3),l4=r.slice(0,4);if(l4.length===4&&l4.every(v=>v<=13))return"大双";if(l3.every(v=>v<=13))return"大单";if(l4.length===4&&l4.every(v=>v>=14))return"小单";if(l3.every(v=>v>=14))return"小双";return null;}
+function module3_coldHot(h){if(!h.length)return null;let dm=h.findIndex(g=>g==="大单");dm=dm===-1?h.length:dm;let ds=h.findIndex(g=>g==="大双");ds=ds===-1?h.length:ds;const r5=h.slice(0,5);const xd=r5.filter(g=>g==="小单").length;if(dm>=5)return"小双";if(ds>=5)return"小单";if(xd>=3)return"大双";return null;}
+function module4_special(s){return s===14?"大双":null;}
+function weishaoPredict(x,y,z){let N=x*100+y*10+z,S=x+y+z,A=N+S,B=A;x!==0&&(B*=x);y!==0&&(B*=y);z!==0&&(B*=z);let t=B;x!==0&&(t/=Math.sqrt(x));y!==0&&(t/=Math.sqrt(y));z!==0&&(t/=Math.sqrt(z));t=Math.floor(t);S!==0&&(t=Math.floor(t/S));let R=t*S,lt=Math.abs(R%100);return(lt<50?"小":"大")+(Math.abs(R)%2===0?"双":"单");}
+function module5_weishaoKill(x,y,z){const p=weishaoPredict(x,y,z);const o={"小单":"大双","小双":"大单","大单":"小双","大双":"小单"};return o[p]||null;}
+function fusionVote(h,pg,ps,cn){const hg=h.slice().reverse().map(x=>x.combo),hs=h.slice().reverse().map(x=>x.sum);const v=[module1_anti(pg),module2_trend(hs),module3_coldHot(hg),module4_special(ps),module5_weishaoKill(cn[0],cn[1],cn[2])].filter(x=>x!==null);let c={"小单":0,"小双":0,"大单":0,"大双":0};v.forEach(x=>c[x]++);let m=-1,w="小单";for(let g of["小单","小双","大单","大双"])if(c[g]>m){m=c[g];w=g;}return w;}
+function shuyingV1(d){if(d.length<3)return getPredictResultFromKill('--');const [h1,h2,h3]=d;const i=Math.floor((h3.sum*28-(h1.sum+h2.sum+h3.sum)*3.14)/28);return getPredictResultFromKill(judgeSizeOdd(i));}
+function shuyingV2(d){if(d.length<3)return getPredictResultFromKill('--');const [h1,h2,h3]=d;const n1=parseInt(`${h1.nums[0]}${h2.nums[1]}${h1.nums[2]}`)||0;const n2=parseInt(`${h3.nums[0]}${h2.nums[1]}${h3.nums[2]}`)||0;return getPredictResultFromKill(judgeSizeOdd(Math.floor((n1+n2)/28/3.14)));}
+function getPredictionByAlgorithm(a,h3,pg,ps,cn,fh){
+    switch(a){
+        case'shuying_v1':return shuyingV1(h3);
+        case'shuying_v2':return shuyingV2(h3);
+        case'module1':return getPredictResultFromKill(module1_anti(pg));
+        case'module2':return getPredictResultFromKill(module2_trend(fh.slice().reverse().map(x=>x.sum)));
+        case'module3':return getPredictResultFromKill(module3_coldHot(fh.slice().reverse().map(x=>x.combo)));
+        case'module4':return getPredictResultFromKill(module4_special(ps));
+        case'module5':return getPredictResultFromKill(module5_weishaoKill(cn[0],cn[1],cn[2]));
+        case'fusion_vote':return getPredictResultFromKill(fusionVote(fh,pg,ps,cn));
+        default:return shuyingV1(h3);
+    }
+}
+async function fetchApiData(){
+    if(isFetching)return;isFetching=true;clearError();
+    try{
+        const r=await fetch(API_URL,{method:'GET',mode:'cors',cache:'no-cache'});
+        if(!r.ok)throw new Error(`API错误${r.status}`);const j=await r.json();
+        if(j.code!==1||!j.data.length)throw new Error('数据异常');
+        apiData=j.data.filter(x=>x.expect&&x.opencode).map(x=>{
+            const n=x.opencode.split(',').map(Number).filter(x=>!isNaN(x));const s=n.reduce((a,b)=>a+b,0);
+            return{period:x.expect,nums:n,sum:s,combo:judgeSizeOdd(s),opentime:x.opentime_text,opentimeStamp:x.opentime};
+        }).reverse();
+        if(apiData.length<4)throw new Error('数据不足');calcAll();updateMonitor();updateMissed();renderLatest();renderMissed();startCD();renderPredict();renderRecord();
+        document.getElementById('status-indicator').className='status-indicator ready';
+        document.getElementById('status-indicator').textContent='数据正常';
+        document.getElementById('api-status').textContent='API正常';
+    }catch(e){setError('加载失败：'+e.message);}finally{isFetching=false;}
+}
+function calcAll(){
+    const tp=Math.min(apiData.length-3,50);const alg=['shuying_v1','shuying_v2','module1','module2','module3','module4','module5','fusion_vote'];
+    alg.forEach(a=>{
+        let t=0,w=0,c=0;
+        for(let i=apiData.length-3-tp;i<apiData.length-3;i++){
+            if(i<0||i+3>=apiData.length)continue;const h=apiData.slice(i,i+3);const p=apiData[i+2];const cur=apiData[i+3];const fh=apiData.slice(0,i+3);
+            const pr=getPredictionByAlgorithm(a,h,p.combo,p.sum,cur.nums,fh);if(pr.killGroup==='--')continue;t++;if(isKillHit(pr.killGroup,cur.combo))w++;
+        }
+        for(let i=apiData.length-4;i>=0;i--){const h=apiData.slice(i,i+3);const p=apiData[i+2];const cur=apiData[i+3];const fh=apiData.slice(0,i+3);const pr=getPredictionByAlgorithm(a,h,p.combo,p.sum,cur.nums,fh);if(pr.killGroup==='--')break;if(isKillHit(pr.killGroup,cur.combo))c++;else break;}
+        algorithmStats[a]={total:t,win:w,currentConsecutive:c,winRate:t>0?(w/t)*100:0};
+    });
+}
+function updateMonitor(){
+    let bw='shuying_v1',bc='shuying_v1';const n={shuying_v1:'阿桐v1',shuying_v2:'阿桐v2',module1:'模块1',module2:'模块2',module3:'模块3',module4:'模块4',module5:'模块5',fusion_vote:'五合一'};
+    for(let a of Object.keys(algorithmStats)){if(algorithmStats[a].winRate>algorithmStats[bw].winRate)bw=a;if(algorithmStats[a].currentConsecutive>algorithmStats[bc].currentConsecutive)bc=a;}
+    document.getElementById('highest-winrate').innerHTML=`🏆 最高胜率：${n[bw]} ${algorithmStats[bw].winRate.toFixed(1)}%`;
+    document.getElementById('most-consecutive').innerHTML=`🔥 最长连中：${n[bc]} 连中${algorithmStats[bc].currentConsecutive}期`;
+}
+function renderLatest(){const l=apiData[apiData.length-1];document.getElementById('cur-period').textContent=l.period;document.getElementById('cur-nums').textContent=`${l.nums.join('+')}=${l.sum}`;document.getElementById('cur-tag').textContent=l.combo;document.getElementById('cur-time').textContent=l.opentime;}
+function startCD(){if(timer)clearInterval(timer);const l=apiData[apiData.length-1];const st=l.opentimeStamp*1000;const nt=st+3*60*1000+30*1000;const u=()=>{const d=nt-new Date();if(d<=0){clearInterval(timer);document.getElementById('cd-txt').textContent='更新中...';setTimeout(fetchApiData,1500);return;}const m=Math.floor(d/60000).toString().padStart(2,'0');const s=Math.floor((d%60000)/1000).toString().padStart(2,'0');document.getElementById('cd-txt').textContent=`${m}分${s}秒`;d<60000?document.getElementById('cd').classList.add('highlight'):document.getElementById('cd').classList.remove('highlight');};u();timer=setInterval(u,1000);}
+function changeAlgorithm(){currentAlgorithm=document.getElementById('algorithm-select').value;const n={shuying_v1:'阿桐v1',shuying_v2:'阿桐v2',module1:'模块1·形态反杀',module2:'模块2·和值趋势',module3:'模块3·冷热修正',module4:'模块4·特殊点位',module5:'模块5·威少算法',fusion_vote:'五合一·投票融合'};document.getElementById('algorithm-tag').textContent=n[currentAlgorithm];document.getElementById('table-algorithm-tag').textContent=n[currentAlgorithm];renderPredict();renderRecord();}
+function renderPredict(){if(apiData.length<4)return;const h3=apiData.slice(apiData.length-3);const p=apiData[apiData.length-2];const c=apiData[apiData.length-1];const fh=apiData.slice(0,apiData.length-1);const r=getPredictionByAlgorithm(currentAlgorithm,h3,p.combo,p.sum,c.nums,fh);const lp=Number(c.period)+1;document.getElementById('ai-nextperiod').textContent=`预测期数：${lp}`;document.getElementById('predict-combo1').textContent=r.predictCombos[0];document.getElementById('predict-combo2').textContent=r.predictCombos[1];document.getElementById('kill-group').textContent=r.killGroup;}
+function renderRecord(){const b=document.getElementById('prediction-tbody');b.innerHTML='';if(apiData.length<4){document.getElementById('stats').textContent='基础胜率：0/0 = 0.0%';return;}let wc=0,tc=0,ms=Math.min(50,apiData.length-3),si=Math.max(0,apiData.length-3-ms);for(let i=si;i<apiData.length-3;i++){const h=apiData.slice(i,i+3);const p=apiData[i+2];const c=apiData[i+3];const fh=apiData.slice(0,i+3);const r=getPredictionByAlgorithm(currentAlgorithm,h,p.combo,p.sum,c.nums,fh);if(r.killGroup==='--')continue;const hh=isKillHit(r.killGroup,c.combo);tc++;if(hh)wc++;const tr=document.createElement('tr');tr.innerHTML=`<td>${c.period}</td><td>${c.nums.join('+')}=${c.sum}（${c.combo}）</td><td>${r.predictCombos.join('+')}</td><td>${r.killGroup}</td><td class="${hh?'correct':'wrong'}">${hh?'命中':'未命中'}</td>`;b.prepend(tr);}const wr=tc>0?((wc/tc)*100).toFixed(1):0;document.getElementById('stats').textContent=`基础胜率：${wc}/${tc} = ${wr}%`;}
+function updateMissed(){if(!apiData.length)return;missedStats.sums=new Array(28).fill(apiData.length);Object.keys(missedStats.combos).forEach(k=>missedStats.combos[k]=apiData.length);for(let i=0;i<apiData.length;i++){const it=apiData[i];if(missedStats.sums[it.sum]===apiData.length)missedStats.sums[it.sum]=i;for(let k in missedStats.combos){let m=false;if(k==='大'&&it.combo.startsWith('大'))m=true;else if(k==='小'&&it.combo.startsWith('小'))m=true;else if(k==='单'&&it.combo.endsWith('单'))m=true;else if(k==='双'&&it.combo.endsWith('双'))m=true;else if(k===it.combo)m=true;if(m&&missedStats.combos[k]===apiData.length)missedStats.combos[k]=i;}}
+}
+function renderMissed(){if(!apiData.length){document.getElementById('missed-stats').style.display='none';return;}const s=document.getElementById('sum-missed-body');s.innerHTML='';const r1=document.createElement('tr');for(let i=0;i<=27;i++){const d=document.createElement('td');d.textContent=i;r1.appendChild(d);}s.appendChild(r1);const r2=document.createElement('tr');for(let i=0;i<=27;i++){const d=document.createElement('td');d.textContent=missedStats.sums[i];if(missedStats.sums[i]>=20)d.className='hot';r2.appendChild(d);}s.appendChild(r2);const c=document.getElementById('combo-missed-body');c.innerHTML='';const cs=['大','小','单','双','大单','大双','小单','小双'];const r3=document.createElement('tr');cs.forEach(x=>{const d=document.createElement('td');d.textContent=x;r3.appendChild(d);});c.appendChild(r3);const r4=document.createElement('tr');cs.forEach(x=>{const d=document.createElement('td');d.textContent=missedStats.combos[x];if(missedStats.combos[x]>=10)d.className='hot';r4.appendChild(d);});c.appendChild(r4);document.getElementById('missed-stats').style.display='block';}
+function setError(m){document.getElementById('error').textContent=m;document.getElementById('error').style.display='block';}
+function clearError(){document.getElementById('error').style.display='none';}
+function startApp(){fetchApiData();setInterval(fetchApiData,3*60*1000);}
+
+window.generate100Cards_1d=generate100Cards_1d;
+window.generate100Cards_7d=generate100Cards_7d;
+window.generate100Cards_30d=generate100Cards_30d;
+</script>
+</body>
+</html>
